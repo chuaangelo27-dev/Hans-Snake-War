@@ -1,0 +1,11 @@
+{
+  "appId": "com.icejelo25.hanssnakewar",
+  "appName": "Hans Snake War",
+  "webDir": "www",
+  "backgroundColor": "#05070f",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
