@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Hans Snake War — a 3D snake battle arena. Eat glowing food to grow, cut off rival snakes and customize your snake.">
+<title>Hans Snake War</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<canvas id="c"></canvas>
+<div id="labels"></div>
+
+<div id="nogl" class="nogl" hidden>
+  <h2>WebGL 2 is required</h2>
+  <p>Please update your browser or enable hardware acceleration to play Hans Snake War.</p>
+</div>
+
+<!-- LOADING -->
+<section id="loading" class="screen on">
+  <div class="load-wrap">
+    <div class="logo">
+      <span class="l1">HANS</span>
+      <span class="l2">SNAKE<em>WAR</em></span>
+    </div>
+    <div class="load-snake" id="loadSnake" aria-hidden="true"></div>
+    <div class="load-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><b id="loadFill"></b></div>
+    <p id="loadStatus" class="load-status">Waking up the snakes…</p>
+    <button id="startBtn" class="btn primary start" hidden>TAP TO START</button>
+    <p id="loadTip" class="load-tip"></p>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="screen">
+  <div class="menu-card">
+    <div class="logo">
+      <span class="l1">HANS</span>
+      <span class="l2">SNAKE<em>WAR</em></span>
+    </div>
+    <p id="best" class="tag">Eat. Grow. Cut them off.</p>
+    <input id="name" maxlength="16" placeholder="Your snake's name" autocomplete="off" spellcheck="false">
+    <button id="play" class="btn primary">PLAY</button>
+    <div class="two"><button id="customize" class="btn">CUSTOMIZE</button><button id="trophyBtn" class="btn">ACHIEVEMENTS <span id="trophyCount" class="count"></span></button></div>
+    <div class="settings">
+      <div class="row"><span>Difficulty</span><div class="seg" id="sDiff"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div class="row"><span>Camera</span><div class="seg" id="sCam"><button data-v="tilt">Arena</button><button data-v="chase">Chase</button></div></div>
+      <div class="row"><span>Music</span><div class="seg" id="sMusic"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      <div class="row"><span>Sound FX</span><div class="seg" id="sSound"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      <div class="row" id="rowHaptics" hidden><span>Vibration</span><div class="seg" id="sHaptics"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+      <div class="row"><span>Tutorial</span><div class="seg"><button id="tutReplay">Replay</button></div></div>
+      <div class="row"><span>Graphics</span><div class="seg" id="sQual"><button data-v="low">Low</button><button data-v="auto">Auto</button><button data-v="high">High</button></div></div>
+    </div>
+    <p class="hint desk">Mouse to steer · Hold click / Space to boost · P to pause</p>
+    <p class="hint mob">Drag anywhere to steer · Hold ⚡ to boost</p>
+  </div>
+  <button id="fs" class="icon-btn fs" aria-label="Fullscreen">⛶</button>
+</section>
+
+<!-- CUSTOMIZE -->
+<section id="custom" class="screen">
+  <div class="panel">
+    <h2>Customize</h2>
+    <h3>Main color</h3><div class="swatches" id="cPrimary"></div>
+    <h3>Accent color</h3><div class="swatches" id="cSecondary"></div>
+    <h3>Pattern</h3><div class="chips" id="cPattern"></div>
+    <h3>Eyes</h3><div class="chips" id="cEyes"></div>
+    <h3>Headwear</h3><div class="chips" id="cHat"></div>
+    <div class="row2">
+      <label class="tog"><input type="checkbox" id="cGlow"> <span>Body glow</span></label>
+      <label class="rng">Head size <input type="range" id="cHead" min="1" max="1.4" step="0.05"></label>
+    </div>
+    <div class="actions"><button id="cRandom" class="btn">🎲 Random</button><button id="cDone" class="btn primary">DONE</button></div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="trophies" class="screen">
+  <div class="menu-card small trophy-card">
+    <h2>Achievements</h2>
+    <p id="trophySummary" class="tag"></p>
+    <ul id="trophyList" class="trophy-list"></ul>
+    <div id="gcRow" class="two" hidden><button id="gcLb" class="btn">LEADERBOARD</button><button id="gcAch" class="btn">GAME CENTER</button></div>
+    <button id="trophyClose" class="btn primary">BACK</button>
+  </div>
+</section>
+
+<!-- HUD -->
+<section id="hud" class="screen">
+  <div class="stats">
+    <div class="big"><span id="score">0</span><small>SCORE</small></div>
+    <div class="mini"><span>Length <b id="len">0</b></span><span>Kills <b id="kills">0</b></span><span>Rank <b id="rank">—</b></span></div>
+  </div>
+  <div class="right">
+    <canvas id="minimap"></canvas>
+    <ol id="lb"></ol>
+  </div>
+  <div id="feed"></div>
+  <button id="pauseBtn" class="icon-btn pause" aria-label="Pause">❚❚</button>
+  <button id="boostBtn" class="boost" aria-label="Boost">⚡<small>BOOST</small></button>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="tut" class="tut" hidden><b id="tutTitle"></b><span id="tutText"></span><div id="tutDots" class="tut-dots"></div></div>
+</section>
+
+<!-- PAUSE -->
+<section id="pause" class="screen">
+  <div class="menu-card small">
+    <h2>Paused</h2>
+    <button id="resume" class="btn primary">RESUME</button>
+    <button id="quit" class="btn">QUIT TO MENU</button>
+  </div>
+</section>
+
+<!-- GAME OVER -->
+<section id="over" class="screen">
+  <div class="menu-card small">
+    <h2 class="dead">GAME OVER</h2>
+    <p id="ovCause" class="tag"></p>
+    <div id="ovStats" class="ovstats"></div>
+    <p id="ovBest" class="bestline"></p>
+    <button id="again" class="btn primary">PLAY AGAIN</button>
+    <button id="ovLb" class="btn" hidden>LEADERBOARD</button>
+    <div class="two"><button id="ovCustom" class="btn">CUSTOMIZE</button><button id="ovMenu" class="btn">MENU</button></div>
+  </div>
+</section>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="native.js"></script>
+<script src="audio.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
